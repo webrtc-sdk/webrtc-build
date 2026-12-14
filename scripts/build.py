@@ -680,6 +680,10 @@ def apple_common_gn_args(debug: bool) -> List[str]:
         f'strip_absolute_paths_from_debug_symbols={"false" if debug else "true"}',
         'treat_warnings_as_errors=true',
         'use_rtti=true',
+        # Keep global operator new/delete private inside WebRTC.framework so
+        # Flutter macOS (engine libc++) does not abort in partial operator new
+        # detection (Intel x86_64). Matches Chromium static libc++ on Apple.
+        'extra_cflags_cc=["-fvisibility-global-new-delete=force-hidden"]',
     ]
 
 
