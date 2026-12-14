@@ -124,7 +124,10 @@ LIBWEBRTC_PATCHES = {
 TARGETS: Dict[str, Target] = {
     'apple': Target(
         kind='apple', host='Darwin', target_os=['mac'],
-        patches=['macos_flutter_libcxx.patch'],
+        patches=[
+            'macos_flutter_libcxx.patch',
+            'macos_flutter_unexport_operator_new.patch',
+        ],
         package='WebRTC.xcframework.zip'),
     'apple_prefixed': Target(
         kind='apple', host='Darwin', target_os=['mac'],
@@ -589,8 +592,8 @@ def apply_patches(ctx: Context, patches: List[str], key: tuple):
                  '--ignore-whitespace', '--whitespace=nowarn', path], cwd=ctx.src_dir)
         else:
             with open(path) as stdin:
-                logging.info('+ patch -p1 < %s', path)
-                subprocess.run(['patch', '-p1'], stdin=stdin, cwd=ctx.src_dir, check=True)
+                logging.info('+ patch -p1 -N -f < %s', path)
+                subprocess.run(['patch', '-p1', '-N', '-f'], stdin=stdin, cwd=ctx.src_dir, check=True)
     ctx.applied = key
 
 
