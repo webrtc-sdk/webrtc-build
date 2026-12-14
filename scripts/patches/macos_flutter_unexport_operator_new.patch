@@ -1,0 +1,23 @@
+diff --git a/webrtc.gni b/webrtc.gni
+index 83000a555c..708af63eda 100644
+--- a/webrtc.gni
++++ b/webrtc.gni
+@@ -1129,6 +1129,18 @@ if (is_mac || is_ios) {
+           "-install_name",
+           "@rpath/$output_name.framework/$output_name",
+         ]
++        ldflags += [
++          "-Wl,-unexported_symbol,_Znwm",
++          "-Wl,-unexported_symbol,_Znam",
++          "-Wl,-unexported_symbol,_ZnwmSt11align_val_t",
++          "-Wl,-unexported_symbol,_ZnamSt11align_val_t",
++          "-Wl,-unexported_symbol,_ZnwmRKSt9nothrow_t",
++          "-Wl,-unexported_symbol,_ZnamRKSt9nothrow_t",
++          "-Wl,-unexported_symbol,_ZdlPv",
++          "-Wl,-unexported_symbol,_ZdaPv",
++          "-Wl,-unexported_symbol,_ZdlPvSt11align_val_t",
++          "-Wl,-unexported_symbol,_ZdaPvSt11align_val_t",
++        ]
+ 
+         # This is the fix. The mac framework now has a direct dependency on
+         # the creation of the privacy manifest, just like the iOS version.
