@@ -17,6 +17,8 @@ Build scripts and CI for [webrtc-sdk/webrtc](https://github.com/webrtc-sdk/webrt
 
 Every output is written to `_package/` with a `<name>.shasum` file next to it (`shasum -a 256` format).
 
+The libwebrtc zips contain `LICENSE` (the wrapper's license) and `LICENSE.md`, the licenses of WebRTC and of every third-party library linked into the library, generated from the GN dependency graph by WebRTC's `tools_webrtc/libs/generate_licenses.py`. The build fails if a linked library has no known license.
+
 ## Building
 
 ```sh
