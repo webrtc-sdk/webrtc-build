@@ -913,6 +913,21 @@ def assemble_android(ctx: Context, name: str, t: Target, parts_dir: str):
 
 LIBWEBRTC_ITEMS = ['include', 'src', 'patches', 'test', 'BUILD.gn', 'LICENSE']
 
+# GN label of the wrapper library, added by add_libwebrtc_build_target.patch.
+LIBWEBRTC_GN_TARGET = '//libwebrtc:libwebrtc'
+
+
+def write_third_party_licenses(ctx: Context, out_dir: str, gn_target: str, dst_dir: str):
+    """Write dst_dir/LICENSE.md with the license of WebRTC and of every
+    third-party library that `gn_target` links, as resolved by `gn desc` in
+    out_dir. Fails if a linked library has no known license, so a package is
+    never published without one.
+    """
+    run([sys.executable, os.path.join('tools_webrtc', 'libs', 'generate_licenses.py'),
+         '--target', gn_target, dst_dir, out_dir], cwd=ctx.src_dir)
+    if not os.path.isfile(os.path.join(dst_dir, 'LICENSE.md')):
+        raise RuntimeError(f'generate_licenses.py wrote no LICENSE.md to {dst_dir}')
+
 
 def build_libwebrtc(ctx: Context, name: str, t: Target):
     if not ctx.libwebrtc_dir or not os.path.isfile(
@@ -994,6 +1009,7 @@ def build_libwebrtc(ctx: Context, name: str, t: Target):
     for lib in libs:
         shutil.copy2(os.path.join(out, lib), os.path.join(stage, 'lib'))
     shutil.copy2(os.path.join(ctx.libwebrtc_dir, 'LICENSE'), stage)
+    write_third_party_licenses(ctx, out, LIBWEBRTC_GN_TARGET, stage)
     shutil.copytree(os.path.join(ctx.libwebrtc_dir, 'include'), os.path.join(stage, 'include'),
                     ignore=shutil.ignore_patterns('.*'))
 
